@@ -455,58 +455,76 @@
             <!-- RECHTE SEITENLEISTE (schmal & kompakt: lg:col-span-4 xl:col-span-3) -->
             <aside class="lg:col-span-4 xl:col-span-3 space-y-4 lg:sticky lg:top-24">
                 <!-- 1. Kompakter Patientenmonitor -->
-                <div class="bg-black border-2 border-slate-800 rounded-2xl p-3 shadow-2xl space-y-2">
-                    <div class="flex items-center justify-between border-b border-slate-800/90 pb-1.5">
+                <div class="bg-black border-2 border-slate-800 rounded-2xl p-3.5 shadow-2xl space-y-2.5">
+                    <div class="flex items-center justify-between border-b border-slate-800/90 pb-2">
                         <div class="flex items-center gap-2">
-                            <span id="mon-led" class="w-2 h-2 rounded-full bg-slate-600"></span>
-                            <h2 class="text-[11px] font-extrabold uppercase tracking-widest text-slate-300">Vitalwerte / Monitor</h2>
+                            <span id="mon-led" class="w-2.5 h-2.5 rounded-full bg-slate-600"></span>
+                            <h2 class="text-xs md:text-sm font-extrabold uppercase tracking-widest text-slate-200">Vitalwerte / Monitor</h2>
                         </div>
-                        <span id="mon-status-label" class="font-mono text-[10px] font-bold text-slate-500">STANDBY</span>
+                        <span id="mon-status-label" class="font-mono text-xs font-bold text-slate-500">STANDBY</span>
                     </div>
 
-                    <div class="bg-slate-950 border border-slate-900 rounded-lg px-2.5 py-1 flex items-center gap-2">
-                        <span class="text-[9px] font-mono text-emerald-500/80 shrink-0">II</span>
-                        <svg id="mon-svg" viewBox="0 0 260 32" class="w-full h-5 opacity-25 transition-opacity">
+                    <div class="bg-slate-950 border border-slate-900 rounded-lg px-2.5 py-1.5 flex items-center gap-2">
+                        <span class="text-xs font-mono font-bold text-emerald-500/80 shrink-0">II</span>
+                        <svg id="mon-svg" viewBox="0 0 260 32" class="w-full h-6 opacity-25 transition-opacity">
                             <path id="mon-path" d="M0,18 L30,18 L36,13 L42,18 L52,18 L56,23 L62,4 L68,28 L74,18 L90,18 L98,11 L108,18 L145,18 L151,13 L157,18 L167,18 L171,23 L177,4 L183,28 L189,18 L205,18 L213,11 L223,18 L260,18" fill="none" stroke="#34d399" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></path>
                         </svg>
                     </div>
 
-                    <div class="grid grid-cols-2 gap-1.5">
-                        <div class="bg-slate-950 border border-slate-800/90 rounded-lg px-2.5 py-1.5 flex items-baseline justify-between">
-                            <span class="text-[11px] font-bold text-emerald-400">HF <small class="text-[9px] font-mono opacity-60">/min</small></span>
-                            <span id="mon-hf" class="font-mono text-xl font-extrabold text-slate-700">--</span>
+                    <div class="grid grid-cols-2 gap-2">
+                        <div class="bg-slate-950 border border-slate-800/90 rounded-xl px-3 py-2 flex flex-col justify-between gap-1">
+                            <div class="flex items-baseline justify-between">
+                                <span class="text-sm md:text-base font-extrabold text-emerald-400">HF</span>
+                                <span class="text-[11px] font-mono text-emerald-400/70">/min</span>
+                            </div>
+                            <span id="mon-hf" class="font-mono text-3xl xl:text-4xl font-extrabold leading-none tracking-tight text-slate-800 text-right">--</span>
                         </div>
-                        <div class="bg-slate-950 border border-slate-800/90 rounded-lg px-2.5 py-1.5 flex items-baseline justify-between">
-                            <span class="text-[11px] font-bold text-sky-400">SpO₂ <small class="text-[9px] font-mono opacity-60">%</small></span>
-                            <span id="mon-spo2" class="font-mono text-xl font-extrabold text-slate-700">--</span>
+                        <div class="bg-slate-950 border border-slate-800/90 rounded-xl px-3 py-2 flex flex-col justify-between gap-1">
+                            <div class="flex items-baseline justify-between">
+                                <span class="text-sm md:text-base font-extrabold text-sky-400">SpO₂</span>
+                                <span class="text-[11px] font-mono text-sky-400/70">%</span>
+                            </div>
+                            <span id="mon-spo2" class="font-mono text-3xl xl:text-4xl font-extrabold leading-none tracking-tight text-slate-800 text-right">--</span>
                         </div>
-                        <div class="bg-slate-950 border border-slate-800/90 rounded-lg px-2.5 py-1.5 flex items-baseline justify-between">
-                            <span class="text-[11px] font-bold text-amber-300">AF <small class="text-[9px] font-mono opacity-60">/min</small></span>
-                            <span id="mon-af" class="font-mono text-xl font-extrabold text-slate-700">--</span>
+                        <div class="bg-slate-950 border border-slate-800/90 rounded-xl px-3 py-2 flex flex-col justify-between gap-1">
+                            <div class="flex items-baseline justify-between">
+                                <span class="text-sm md:text-base font-extrabold text-amber-300">AF</span>
+                                <span class="text-[11px] font-mono text-amber-300/70">/min</span>
+                            </div>
+                            <span id="mon-af" class="font-mono text-3xl xl:text-4xl font-extrabold leading-none tracking-tight text-slate-800 text-right">--</span>
                         </div>
-                        <div class="bg-slate-950 border border-slate-800/90 rounded-lg px-2.5 py-1.5 flex items-baseline justify-between">
-                            <span class="text-[11px] font-bold text-rose-400">RR <small class="text-[9px] font-mono opacity-60">mmHg</small></span>
-                            <span id="mon-rr" class="font-mono text-base font-extrabold text-slate-700">--</span>
+                        <div class="bg-slate-950 border border-slate-800/90 rounded-xl px-3 py-2 flex flex-col justify-between gap-1">
+                            <div class="flex items-baseline justify-between">
+                                <span class="text-sm md:text-base font-extrabold text-rose-400">RR</span>
+                                <span class="text-[11px] font-mono text-rose-400/70">mmHg</span>
+                            </div>
+                            <span id="mon-rr" class="font-mono text-2xl xl:text-3xl font-extrabold leading-none tracking-tight text-slate-800 text-right">--</span>
                         </div>
-                        <div class="bg-slate-950 border border-slate-800/90 rounded-lg px-2.5 py-1.5 flex items-baseline justify-between">
-                            <span class="text-[11px] font-bold text-fuchsia-400">BZ <small class="text-[9px] font-mono opacity-60">mg/dl</small></span>
-                            <span id="mon-bz" class="font-mono text-base font-extrabold text-slate-700">--</span>
+                        <div class="bg-slate-950 border border-slate-800/90 rounded-xl px-3 py-2 flex flex-col justify-between gap-1">
+                            <div class="flex items-baseline justify-between">
+                                <span class="text-sm md:text-base font-extrabold text-fuchsia-400">BZ</span>
+                                <span class="text-[11px] font-mono text-fuchsia-400/70">mg/dl</span>
+                            </div>
+                            <span id="mon-bz" class="font-mono text-2xl xl:text-3xl font-extrabold leading-none tracking-tight text-slate-800 text-right">--</span>
                         </div>
-                        <div class="bg-slate-950 border border-slate-800/90 rounded-lg px-2.5 py-1.5 flex items-baseline justify-between">
-                            <span class="text-[11px] font-bold text-teal-300">Temp <small class="text-[9px] font-mono opacity-60">°C</small></span>
-                            <span id="mon-temp" class="font-mono text-base font-extrabold text-slate-700">--</span>
+                        <div class="bg-slate-950 border border-slate-800/90 rounded-xl px-3 py-2 flex flex-col justify-between gap-1">
+                            <div class="flex items-baseline justify-between">
+                                <span class="text-sm md:text-base font-extrabold text-teal-300">Temp</span>
+                                <span class="text-[11px] font-mono text-teal-300/70">°C</span>
+                            </div>
+                            <span id="mon-temp" class="font-mono text-2xl xl:text-3xl font-extrabold leading-none tracking-tight text-slate-800 text-right">--</span>
                         </div>
                     </div>
 
-                    <div class="bg-slate-950 border border-slate-800/90 rounded-lg px-2.5 py-1.5 flex items-center justify-between gap-2">
-                        <span class="text-[11px] font-bold text-yellow-300 shrink-0">etCO₂ <small class="text-[9px] font-mono opacity-60">mmHg</small></span>
-                        <span id="mon-etco2" class="font-mono text-sm font-extrabold text-slate-700">--</span>
+                    <div class="bg-slate-950 border border-slate-800/90 rounded-xl px-3 py-2 flex items-baseline justify-between gap-2">
+                        <span class="text-sm md:text-base font-extrabold text-yellow-300 shrink-0">etCO₂ <small class="text-[11px] font-mono font-normal opacity-75">mmHg</small></span>
+                        <span id="mon-etco2" class="font-mono text-2xl xl:text-3xl font-extrabold leading-none tracking-tight text-slate-800">--</span>
                     </div>
-                    <div class="bg-slate-950 border border-slate-800/90 rounded-lg px-2.5 py-1.5">
-                        <div class="flex items-center justify-between gap-2">
-                            <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-400 shrink-0"><i class="fas fa-wave-square mr-1"></i>EKG</span>
-                            <span id="mon-ekg" class="text-xs font-bold text-slate-600 italic text-right truncate">--</span>
+                    <div class="bg-slate-950 border border-slate-800/90 rounded-xl px-3 py-2.5 space-y-1">
+                        <div class="text-xs md:text-sm font-extrabold uppercase tracking-wider text-emerald-400">
+                            <i class="fas fa-wave-square mr-1.5"></i>EKG
                         </div>
+                        <div id="mon-ekg" class="text-sm md:text-base font-bold text-slate-600 italic leading-snug">--</div>
                     </div>
                 </div>
 
@@ -2480,28 +2498,31 @@
 
             // --- KOMPAKTER PATIENTENMONITOR RECHTS ---
             const vit = state.vitals || {};
-            const setMonVal = (id, obj, activeCls) => {
+            const setMonVal = (id, obj, sizeCls, colorCls) => {
                 const el = document.getElementById(`mon-${id}`);
                 if (!el) return;
                 if (obj && obj.vis && obj.val && obj.val !== '--') {
                     el.textContent = obj.val;
-                    el.className = activeCls;
+                    el.className = `${sizeCls} ${colorCls}`;
                 } else {
                     el.textContent = '--';
                     el.className = id === 'ekg'
-                        ? 'text-xs font-bold text-slate-600 italic text-right truncate'
-                        : 'font-mono text-base md:text-xl font-extrabold text-slate-700';
+                        ? 'text-sm md:text-base font-bold text-slate-600 italic leading-snug'
+                        : `${sizeCls} text-slate-800`;
                 }
             };
 
-            setMonVal('hf', vit.hf, 'font-mono text-xl font-extrabold text-emerald-400');
-            setMonVal('spo2', vit.spo2, 'font-mono text-xl font-extrabold text-sky-400');
-            setMonVal('af', vit.af, 'font-mono text-xl font-extrabold text-amber-300');
-            setMonVal('rr', vit.rr, 'font-mono text-base font-extrabold text-rose-400');
-            setMonVal('bz', vit.bz, 'font-mono text-base font-extrabold text-fuchsia-400');
-            setMonVal('temp', vit.temp, 'font-mono text-base font-extrabold text-teal-300');
-            setMonVal('etco2', vit.etco2, 'font-mono text-sm font-extrabold text-yellow-300');
-            setMonVal('ekg', vit.ekg, 'text-xs font-bold text-emerald-300 text-right truncate');
+            const bigVitalCls = 'font-mono text-3xl xl:text-4xl font-extrabold leading-none tracking-tight text-right';
+            const medVitalCls = 'font-mono text-2xl xl:text-3xl font-extrabold leading-none tracking-tight text-right';
+
+            setMonVal('hf', vit.hf, bigVitalCls, 'text-emerald-400');
+            setMonVal('spo2', vit.spo2, bigVitalCls, 'text-sky-400');
+            setMonVal('af', vit.af, bigVitalCls, 'text-amber-300');
+            setMonVal('rr', vit.rr, medVitalCls, 'text-rose-400');
+            setMonVal('bz', vit.bz, medVitalCls, 'text-fuchsia-400');
+            setMonVal('temp', vit.temp, medVitalCls, 'text-teal-300');
+            setMonVal('etco2', vit.etco2, 'font-mono text-2xl xl:text-3xl font-extrabold leading-none tracking-tight', 'text-yellow-300');
+            setMonVal('ekg', vit.ekg, 'text-sm md:text-base font-bold leading-snug', 'text-emerald-300');
 
             const anyVitalVis = Object.values(vit).some(v => v && v.vis);
             const monLed = document.getElementById('mon-led');
