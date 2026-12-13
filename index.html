@@ -600,20 +600,23 @@
 
         <!-- NEU: Live Bild-Pop-up Overlay auf dem Teilnehmer-Board -->
         <div id="board-image-modal" class="hidden fixed inset-0 bg-slate-950/90 z-[55] flex items-center justify-center p-4 lg:p-8 backdrop-blur-md">
-            <div class="wb-pop bg-slate-900 border-2 border-sky-500/60 rounded-3xl shadow-2xl max-w-5xl w-full overflow-hidden flex flex-col max-h-[92vh]">
-                <div class="px-5 py-3.5 bg-slate-950 border-b border-slate-800 flex items-center justify-between gap-3">
+            <div class="wb-pop relative bg-slate-900 border-2 border-sky-500/60 rounded-3xl shadow-2xl max-w-5xl w-full overflow-hidden flex flex-col max-h-[92vh]">
+                <div id="board-image-header" class="hidden px-5 py-3.5 bg-slate-950 border-b border-slate-800 flex items-center justify-between gap-3">
                     <div class="flex items-center gap-2.5 min-w-0">
                         <span class="w-8 h-8 rounded-xl bg-sky-500/20 border border-sky-400/40 text-sky-300 flex items-center justify-center shrink-0">
                             <i class="fas fa-eye"></i>
                         </span>
-                        <h3 id="board-image-title" class="text-base md:text-xl font-extrabold text-white truncate">Visueller Eindruck vor Ort</h3>
+                        <h3 id="board-image-title" class="text-base md:text-xl font-extrabold text-white truncate"></h3>
                     </div>
                     <button type="button" id="btn-board-dismiss-image" title="Pop-up schließen" class="px-3 py-1 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white text-sm font-bold border border-slate-700 shrink-0">
                         Schließen &times;
                     </button>
                 </div>
+                <button type="button" id="btn-board-dismiss-image-floating" title="Pop-up schließen" class="absolute top-3 right-3 z-10 px-3 py-1.5 rounded-xl bg-slate-950/85 hover:bg-slate-800 text-slate-200 hover:text-white text-sm font-bold border border-slate-700/80 shadow-lg">
+                    Schließen &times;
+                </button>
                 <div class="p-3 md:p-5 bg-black/80 flex-1 flex items-center justify-center overflow-auto">
-                    <img id="board-image-el" src="" alt="Fallbeispiel Bild" class="max-h-[78vh] max-w-full w-auto h-auto object-contain rounded-xl shadow-2xl">
+                    <img id="board-image-el" src="" alt="Fallbeispiel Bild" class="max-h-[82vh] max-w-full w-auto h-auto object-contain rounded-xl shadow-2xl">
                 </div>
             </div>
         </div>
@@ -1772,15 +1775,15 @@
             const cleanSrc = String(src || '').trim();
             if (!cleanSrc) return;
             const titleInput = document.getElementById('img-popup-title-input');
-            const finalTitle = (customTitle || (titleInput ? titleInput.value.trim() : '') || 'Visueller Eindruck vor Ort');
+            const finalTitle = String(customTitle || (titleInput ? titleInput.value.trim() : '') || '').trim();
             state.boardImage = {
                 src: cleanSrc,
                 title: finalTitle,
                 sentAt: Date.now()
             };
-            addLog('Allgemein', 'Bild-Popup gesendet', finalTitle, false);
+            addLog('Allgemein', 'Bild-Popup gesendet', finalTitle || 'Bild ohne Titel', false);
             saveAndBroadcast();
-            showToast(`Bild „${finalTitle}“ als Pop-up am Board eingeblendet`);
+            showToast(finalTitle ? `Bild „${finalTitle}“ als Pop-up am Board eingeblendet` : 'Bild als Pop-up am Board eingeblendet');
         }
 
         function closeImageOnBoard() {
@@ -2098,7 +2101,7 @@
                         ? 'px-3 py-1.5 rounded-xl bg-sky-800/80 hover:bg-sky-700 border border-sky-500/60 text-white font-bold text-xs flex items-center gap-1.5'
                         : 'px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 font-semibold text-xs flex items-center gap-1.5');
                 btn.innerHTML = `<i class="fas ${isCurrentlyShown ? 'fa-eye' : 'fa-image'} text-sky-300"></i><span>${escapeHtml(item.title)}</span>`;
-                btn.onclick = () => pushImageToBoard(item.src, item.title);
+                btn.onclick = () => pushImageToBoard(item.src, item.fromScenario ? item.title : '');
                 listEl.appendChild(btn);
             });
         }
@@ -2300,11 +2303,22 @@
 
             // Live Bild-Pop-up Overlay prüfen
             const imgModal = document.getElementById('board-image-modal');
+            const imgHeader = document.getElementById('board-image-header');
+            const imgFloatingClose = document.getElementById('btn-board-dismiss-image-floating');
             const imgEl = document.getElementById('board-image-el');
             const imgTitleEl = document.getElementById('board-image-title');
             if (imgModal && imgEl && imgTitleEl) {
                 if (state.boardImage && state.boardImage.src && state.boardImage.sentAt !== locallyDismissedImageAt) {
-                    imgTitleEl.textContent = state.boardImage.title || 'Visueller Eindruck vor Ort';
+                    const caption = String(state.boardImage.title || '').trim();
+                    if (caption) {
+                        imgTitleEl.textContent = caption;
+                        if (imgHeader) imgHeader.classList.remove('hidden');
+                        if (imgFloatingClose) imgFloatingClose.classList.add('hidden');
+                    } else {
+                        imgTitleEl.textContent = '';
+                        if (imgHeader) imgHeader.classList.add('hidden');
+                        if (imgFloatingClose) imgFloatingClose.classList.remove('hidden');
+                    }
                     if (imgEl.getAttribute('src') !== state.boardImage.src) {
                         imgEl.setAttribute('src', state.boardImage.src);
                     }
@@ -3348,8 +3362,7 @@
                 if (!file) return;
                 try {
                     const dataUrl = await compressImageFileToDataUrl(file);
-                    const fallbackTitle = file.name.replace(/\.[^/.]+$/, '').replace(/[_-]+/g, ' ');
-                    pushImageToBoard(dataUrl, fallbackTitle);
+                    pushImageToBoard(dataUrl);
                 } catch (err) {
                     showToast(err.message || 'Bild konnte nicht geladen werden.');
                 } finally {
@@ -3368,14 +3381,15 @@
 
             document.getElementById('btn-close-board-image').onclick = closeImageOnBoard;
 
-            document.getElementById('btn-board-dismiss-image').onclick = () => {
+            const dismissBoardImageLocally = () => {
                 if (state.boardImage && state.boardImage.sentAt) {
                     locallyDismissedImageAt = state.boardImage.sentAt;
                 }
                 document.getElementById('board-image-modal').classList.add('hidden');
             };
-
-            // Timer Start / Pause
+            document.getElementById('btn-board-dismiss-image').onclick = dismissBoardImageLocally;
+            const floatingDismissBtn = document.getElementById('btn-board-dismiss-image-floating');
+            if (floatingDismissBtn) floatingDismissBtn.onclick = dismissBoardImageLocally;
             document.getElementById('btn-pause-timer').onclick = () => {
                 if (state.timer.isRunning) {
                     state.timer.accumulatedMs = getElapsedMs();
