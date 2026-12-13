@@ -1788,6 +1788,8 @@
 
         function closeImageOnBoard() {
             state.boardImage = null;
+            const imgEl = document.getElementById('board-image-el');
+            if (imgEl) imgEl.removeAttribute('src');
             saveAndBroadcast();
             showToast('Bild-Popup am Board geschlossen');
         }
@@ -2324,6 +2326,7 @@
                     }
                     imgModal.classList.remove('hidden');
                 } else {
+                    imgEl.removeAttribute('src');
                     imgModal.classList.add('hidden');
                 }
             }
@@ -3385,7 +3388,11 @@
                 if (state.boardImage && state.boardImage.sentAt) {
                     locallyDismissedImageAt = state.boardImage.sentAt;
                 }
+                state.boardImage = null;
+                const imgEl = document.getElementById('board-image-el');
+                if (imgEl) imgEl.removeAttribute('src');
                 document.getElementById('board-image-modal').classList.add('hidden');
+                saveAndBroadcast();
             };
             document.getElementById('btn-board-dismiss-image').onclick = dismissBoardImageLocally;
             const floatingDismissBtn = document.getElementById('btn-board-dismiss-image-floating');
