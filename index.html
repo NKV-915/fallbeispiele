@@ -2624,31 +2624,31 @@
                     sectionId: '1-2-3-4',
                     badgeText: '1-2-3-4',
                     title: 'Ersteinschätzung & Ersteindruck',
-                    accentBg: 'bg-sky-600 text-white',
-                    accentBorder: 'border-sky-500/50',
+                    accentBg: 'bg-sky-950/90 text-sky-400 border border-sky-500/40',
+                    accentBorder: 'border-sky-500/40',
                     buttons: erstButtons
                 })
             );
 
+            // Exakte Farbgebung gemäß Screenshot (c=Rot, A=Blau, B=Türkis, C=Pink/Rot, D=Gelb, E=Violett)
             const cabcdeMeta = {
-                'c': { badge: 'c', bg: 'bg-rose-600 text-white', border: 'border-rose-500/50' },
-                'A': { badge: 'A', bg: 'bg-amber-600 text-white', border: 'border-amber-500/50' },
-                'B': { badge: 'B', bg: 'bg-sky-600 text-white', border: 'border-sky-500/50' },
-                'C': { badge: 'C', bg: 'bg-red-600 text-white', border: 'border-red-500/50' },
-                'D': { badge: 'D', bg: 'bg-purple-600 text-white', border: 'border-purple-500/50' },
-                'E': { badge: 'E', bg: 'bg-teal-600 text-white', border: 'border-teal-500/50' }
+                'c': { badge: 'c', bg: 'bg-red-600 text-white', border: 'border-red-500/40' },
+                'A': { badge: 'A', bg: 'bg-sky-600 text-white', border: 'border-sky-500/40' },
+                'B': { badge: 'B', bg: 'bg-teal-600 text-white', border: 'border-teal-500/40' },
+                'C': { badge: 'C', bg: 'bg-rose-600 text-white', border: 'border-rose-500/40' },
+                'D': { badge: 'D', bg: 'bg-amber-500 text-slate-950', border: 'border-amber-400/40' },
+                'E': { badge: 'E', bg: 'bg-indigo-600 text-white', border: 'border-indigo-500/40' }
             };
 
             appData[1].sections.forEach(sec => {
-                const meta = cabcdeMeta[sec.id] || { badge: sec.id, bg: 'bg-blue-600 text-white', border: 'border-blue-500/50' };
+                const meta = cabcdeMeta[sec.id] || { badge: sec.id, bg: 'bg-blue-600 text-white', border: 'border-blue-500/40' };
                 const visibleBtns = sec.buttons.filter(b => !b.requiresTrauma || state.isTrauma);
-                const titleWithoutPrefix = sec.title.replace(/^[cABCDE]\s*-\s*/, '');
 
                 container.appendChild(
                     buildCollapsibleBoardSection({
                         sectionId: sec.id,
                         badgeText: meta.badge,
-                        title: titleWithoutPrefix,
+                        title: sec.title,
                         accentBg: meta.bg,
                         accentBorder: meta.border,
                         buttons: visibleBtns
@@ -2663,7 +2663,7 @@
 
             const samplerButtons = appData[2].sections[0].buttons;
             const opqrstButtons = appData[2].sections[1].buttons;
-            const opqrstRevealedCount = opqrstButtons.filter(b => Boolean(state.revealed[b.key])).length;
+            const revealedOpqrst = opqrstButtons.filter(b => Boolean(state.revealed[b.key]));
 
             const wrapper = document.createElement('div');
             wrapper.className = 'space-y-2.5';
@@ -2674,25 +2674,30 @@
                 const val = state.revealed[btn.key];
                 const isLatest = (state.latestKey === btn.key);
 
+                // Nur freigegebene SAMPLER-Punkte einblenden (bei idx===0 aber trotzdem zeigen, falls OPQRST schon befüllt ist)
+                if (!val && !(idx === 0 && revealedOpqrst.length > 0)) {
+                    return;
+                }
+
                 const card = document.createElement('div');
-                card.className = `rounded-2xl border transition-all ${val ? 'bg-slate-900 border-slate-700/90 shadow-md' : 'bg-slate-900/45 border-slate-800/80'} ${isLatest ? 'latest-finding-card' : ''}`;
+                card.className = `rounded-2xl border transition-all ${val ? 'bg-slate-900 border-slate-700/90 shadow-md' : 'bg-slate-900/60 border-slate-800/80'} ${isLatest ? 'latest-finding-card' : ''}`;
 
                 let opqrstHtml = '';
-                if (idx === 0) {
+                if (idx === 0 && revealedOpqrst.length > 0) {
                     const isOpqrstCollapsed = isBoardSectionCollapsed('OPQRST');
-                    const opqrstCells = opqrstButtons.map(ob => {
+                    const opqrstCells = revealedOpqrst.map(ob => {
                         const oVal = state.revealed[ob.key];
                         const oLatest = (state.latestKey === ob.key);
                         const oLetter = ob.q.charAt(0);
                         const oTitle = ob.q.replace(/^[A-Z]\s*–\s*/, '');
                         return `
-                            <div class="rounded-xl p-2.5 border ${oVal ? 'bg-slate-950 border-indigo-500/40' : 'bg-slate-950/40 border-slate-800/60'} ${oLatest ? 'latest-finding-card' : ''}">
+                            <div class="rounded-xl p-2.5 border bg-slate-950 border-indigo-500/40 ${oLatest ? 'latest-finding-card' : ''}">
                                 <div class="flex items-center gap-1.5 mb-0.5">
-                                    <span class="w-5 h-5 rounded-md font-mono font-extrabold text-[11px] flex items-center justify-center ${oVal ? 'bg-indigo-500 text-white' : 'bg-slate-800 text-slate-500'}">${oLetter}</span>
-                                    <span class="text-[11px] font-bold ${oVal ? 'text-indigo-300' : 'text-slate-500'}">${oTitle}</span>
+                                    <span class="w-5 h-5 rounded-md font-mono font-extrabold text-[11px] flex items-center justify-center bg-indigo-500 text-white">${oLetter}</span>
+                                    <span class="text-[11px] font-bold text-indigo-300">${oTitle}</span>
                                 </div>
-                                <div class="text-xs md:text-sm font-semibold leading-snug ${oVal ? 'text-white' : 'text-slate-600 italic'}">
-                                    ${oVal || '—'}
+                                <div class="text-xs md:text-sm font-semibold leading-snug text-white">
+                                    ${oVal}
                                 </div>
                             </div>
                         `;
@@ -2706,7 +2711,7 @@
                                     <span class="text-[11px] font-extrabold uppercase tracking-wider text-indigo-300">OPQRST – Schmerzanamnese</span>
                                 </div>
                                 <div class="flex items-center gap-2">
-                                    <span class="text-[11px] font-mono font-bold px-2 py-0.5 rounded-full ${opqrstRevealedCount > 0 ? 'bg-indigo-500/20 text-indigo-300' : 'bg-slate-800 text-slate-500'}">${opqrstRevealedCount} / ${opqrstButtons.length}</span>
+                                    <span class="text-[11px] font-mono font-bold px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300">${revealedOpqrst.length} / ${opqrstButtons.length}</span>
                                     <i class="fas ${isOpqrstCollapsed ? 'fa-chevron-down' : 'fa-chevron-up'} text-xs text-slate-400"></i>
                                 </div>
                             </button>
@@ -2720,17 +2725,15 @@
                 card.innerHTML = `
                     <div class="p-3.5">
                         <div class="flex items-start gap-3">
-                            <div class="w-9 h-9 rounded-xl font-mono font-extrabold text-base flex items-center justify-center shrink-0 ${val ? 'bg-indigo-600 text-white shadow' : 'bg-slate-800 text-slate-500'}">
+                            <div class="w-9 h-9 rounded-xl font-mono font-extrabold text-base flex items-center justify-center shrink-0 ${val ? 'bg-indigo-600 text-white shadow' : 'bg-slate-800 text-slate-400'}">
                                 ${letter}
                             </div>
                             <div class="flex-1 min-w-0">
                                 <div class="flex items-center justify-between gap-2">
-                                    <span class="text-xs font-extrabold uppercase tracking-wider ${val ? 'text-indigo-300' : 'text-slate-500'}">${cleanLabel}</span>
+                                    <span class="text-xs font-extrabold uppercase tracking-wider ${val ? 'text-indigo-300' : 'text-slate-400'}">${cleanLabel}</span>
                                     ${isLatest ? '<span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300">NEU</span>' : ''}
                                 </div>
-                                <div class="text-sm md:text-base font-bold mt-0.5 leading-snug ${val ? 'text-white' : 'text-slate-600 italic'}">
-                                    ${val || 'Noch nicht erfragt'}
-                                </div>
+                                ${val ? `<div class="text-sm md:text-base font-bold mt-0.5 leading-snug text-white">${val}</div>` : ''}
                             </div>
                         </div>
                         ${opqrstHtml}
@@ -2745,27 +2748,38 @@
                 wrapper.appendChild(card);
             });
 
+            if (wrapper.children.length === 0) {
+                container.innerHTML = `
+                    <div class="border border-dashed border-slate-800 rounded-2xl p-8 text-center text-slate-500 text-xs md:text-sm">
+                        <i class="fas fa-clipboard-question text-2xl mb-2 block text-slate-700"></i>
+                        Noch keine SAMPLERS- oder OPQRST-Angaben in der Regie freigegeben.
+                    </div>
+                `;
+                return;
+            }
+
             container.appendChild(wrapper);
         }
 
         function buildCollapsibleBoardSection({ sectionId, badgeText, title, accentBg, accentBorder, buttons }) {
-            const revealedCount = buttons.filter(b => Boolean(state.revealed[b.key])).length;
+            const revealedButtons = buttons.filter(b => Boolean(state.revealed[b.key]));
+            const revealedCount = revealedButtons.length;
             const totalCount = buttons.length;
             const isCollapsed = isBoardSectionCollapsed(sectionId);
-            const hasLatestInside = buttons.some(b => b.key === state.latestKey);
+            const hasLatestInside = revealedButtons.some(b => b.key === state.latestKey);
 
             const secEl = document.createElement('div');
-            secEl.className = `rounded-2xl border transition-all overflow-hidden ${revealedCount > 0 ? `bg-slate-900 ${accentBorder} shadow-lg` : 'bg-slate-900/50 border-slate-800/80'}`;
+            secEl.className = `rounded-2xl border transition-all overflow-hidden ${revealedCount > 0 ? `bg-slate-900 ${accentBorder} shadow-lg` : 'bg-slate-900/75 border-slate-800'}`;
 
             const headerBtn = document.createElement('button');
             headerBtn.type = 'button';
             headerBtn.className = 'w-full px-4 py-3 flex items-center justify-between gap-3 text-left hover:bg-slate-800/50 transition-colors focus:outline-none';
             headerBtn.innerHTML = `
                 <div class="flex items-center gap-3 min-w-0">
-                    <span class="px-2.5 h-8 min-w-[2rem] rounded-xl font-mono font-extrabold text-sm md:text-base flex items-center justify-center shrink-0 shadow ${revealedCount > 0 ? accentBg : 'bg-slate-800 text-slate-400'}">
+                    <span class="px-2.5 h-8 min-w-[2.1rem] rounded-xl font-mono font-extrabold text-sm md:text-base flex items-center justify-center shrink-0 shadow ${accentBg}">
                         ${badgeText}
                     </span>
-                    <h3 class="text-sm md:text-base font-extrabold tracking-wide truncate ${revealedCount > 0 ? 'text-white' : 'text-slate-400'}">
+                    <h3 class="text-sm md:text-base font-extrabold tracking-wide truncate text-white">
                         ${title}
                     </h3>
                     ${hasLatestInside ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 shrink-0">NEU</span>' : ''}
@@ -2784,31 +2798,39 @@
 
             if (!isCollapsed) {
                 const bodyWrap = document.createElement('div');
-                bodyWrap.className = 'px-4 pb-4 pt-2 border-t border-slate-800/80';
+                bodyWrap.className = 'px-4 pb-4 pt-2.5 border-t border-slate-800/80';
 
-                const grid = document.createElement('div');
-                grid.className = 'grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-2.5';
+                if (revealedCount === 0) {
+                    bodyWrap.innerHTML = `<div class="text-xs text-slate-500 italic py-1">Noch keine Befunde in diesem Abschnitt freigegeben.</div>`;
+                } else {
+                    const grid = document.createElement('div');
+                    grid.className = 'grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-2.5';
 
-                buttons.forEach(btn => {
-                    const val = state.revealed[btn.key];
-                    const isLatest = (state.latestKey === btn.key);
-                    const cell = document.createElement('div');
-                    cell.className = `rounded-xl p-3 border transition-all ${val ? 'bg-slate-950 border-slate-700/90' : 'bg-slate-950/35 border-slate-800/60'} ${isLatest ? 'latest-finding-card' : ''}`;
-                    cell.innerHTML = `
-                        <div class="flex items-center justify-between gap-2 mb-0.5">
-                            <span class="text-[11px] font-bold ${val ? 'text-sky-300' : 'text-slate-500'}">
-                                <i class="fas ${btn.icon} mr-1 opacity-75"></i>${btn.q}
-                            </span>
-                            ${isLatest ? '<span class="text-[10px] font-extrabold uppercase px-1.5 py-0.2 rounded bg-emerald-500/20 text-emerald-300">NEU</span>' : ''}
-                        </div>
-                        <div class="text-xs md:text-sm font-bold leading-snug ${val ? 'text-white' : 'text-slate-600 italic'}">
-                            ${val || '—'}
-                        </div>
-                    `;
-                    grid.appendChild(cell);
-                });
+                    revealedButtons.forEach(btn => {
+                        const val = state.revealed[btn.key];
+                        const isLatest = (state.latestKey === btn.key);
+                        const cell = document.createElement('div');
+                        cell.className = `rounded-xl p-3 border transition-all bg-slate-950 border-slate-700/90 ${isLatest ? 'latest-finding-card' : ''}`;
+                        cell.innerHTML = `
+                            <div class="flex items-center justify-between gap-2 mb-1">
+                                <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400 flex items-center gap-2">
+                                    <span class="w-6 h-6 rounded-lg bg-slate-900 border border-slate-800 flex items-center justify-center text-emerald-400 shrink-0">
+                                        <i class="fas ${btn.icon} text-xs"></i>
+                                    </span>
+                                    <span>${btn.q}</span>
+                                </span>
+                                ${isLatest ? '<span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded bg-emerald-500 text-slate-950 shrink-0">NEU</span>' : ''}
+                            </div>
+                            <div class="text-xs md:text-sm font-bold leading-snug text-white pl-8">
+                                ${val}
+                            </div>
+                        `;
+                        grid.appendChild(cell);
+                    });
 
-                bodyWrap.appendChild(grid);
+                    bodyWrap.appendChild(grid);
+                }
+
                 secEl.appendChild(bodyWrap);
             }
 
