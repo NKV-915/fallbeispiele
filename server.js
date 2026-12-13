@@ -20,7 +20,7 @@ const app = express();
 const server = http.createServer(app);
 const io = new Server(server, {
     cors: { origin: '*' },
-    maxHttpBufferSize: 1e6 // 1 MB Schutzlimit gegen übergroße Payloads
+    maxHttpBufferSize: 5e6 // 5 MB Limit für spontane Bild-Popups (komprimierte JPEGs/PNGs)
 });
 
 // Konfiguration aus Render-Umgebungsvariablen
@@ -49,6 +49,38 @@ const publicDir = path.join(__dirname, 'public');
 if (fs.existsSync(publicDir)) {
     app.use(express.static(publicDir));
 }
+
+// Statische Fallbeispiel-Bilder aus /images oder /public/images bereitstellen
+const rootImagesDir = path.join(__dirname, 'images');
+const publicImagesDir = path.join(__dirname, 'public', 'images');
+if (fs.existsSync(rootImagesDir)) {
+    app.use('/images', express.static(rootImagesDir));
+}
+if (fs.existsSync(publicImagesDir)) {
+    app.use('/images', express.static(publicImagesDir));
+}
+
+// Hilfsfunktion: Listet alle abgelegten Bilder (JPG, PNG, WEBP, GIF) im GitHub-Ordner /images auf
+app.get('/api/images', (_req, res) => {
+    const found = new Set();
+    const allowedExt = /\.(jpe?g|png|webp|gif|svg)$/i;
+
+    [rootImagesDir, publicImagesDir].forEach((dir) => {
+        if (fs.existsSync(dir)) {
+            try {
+                fs.readdirSync(dir).forEach((file) => {
+                    if (allowedExt.test(file)) {
+                        found.add(`/images/${file}`);
+                    }
+                });
+            } catch (err) {
+                console.error('Fehler beim Lesen des Bilder-Ordners:', err);
+            }
+        }
+    });
+
+    res.status(200).json({ images: Array.from(found).sort() });
+});
 
 // 1. Keep-Alive Endpunkt für Render Free Tier (wird vom offenen Regie-Pult alle 4 Min. angepingt)
 app.get('/ping', (_req, res) => {
@@ -149,7 +181,7 @@ io.on('connection', (socket) => {
         }
     });
 
-    // C) Trainer synchronisiert Befunde, Vitalwerte oder neue Live-Fragen
+    // C) Trainer synchronisiert Befunde, Vitalwerte, Bild-Popups oder neue Live-Fragen
     socket.on('instructor:syncState', (payload = {}) => {
         try {
             if (!socket.data.isInstructor) return;
