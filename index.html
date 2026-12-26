@@ -1498,11 +1498,18 @@
             };
         }
 
-        function createDefaultState(scenarioKey = 'ACS') {
-            const sc = scenariosData[scenarioKey] || scenariosData['ACS'];
+        const DEFAULT_SCENARIO_KEY = Object.keys(scenariosData)[0];
+
+        function getSafeScenario(key) {
+            return scenariosData[key] || scenariosData[DEFAULT_SCENARIO_KEY];
+        }
+
+        function createDefaultState(scenarioKey = DEFAULT_SCENARIO_KEY) {
+            const safeKey = scenariosData[scenarioKey] ? scenarioKey : DEFAULT_SCENARIO_KEY;
+            const sc = getSafeScenario(safeKey);
             return {
                 roomCode: generateRoomCode(),
-                scenarioKey: scenarioKey,
+                scenarioKey: safeKey,
                 isTrauma: Boolean(sc.isTrauma),
                 boardTab: 'cabcde',
                 collapsedSections: {},
@@ -1565,7 +1572,7 @@
                     }
                 }
             } catch (_e) {}
-            return createDefaultState('ACS');
+            return createDefaultState(DEFAULT_SCENARIO_KEY);
         }
 
         let state = loadStateFromStorage();
@@ -1950,7 +1957,7 @@
 
         // 5. RENDERING GESAMT (3 ANSICHTEN)
         function renderAll() {
-            const sc = scenariosData[state.scenarioKey] || scenariosData['ACS'];
+            const sc = getSafeScenario(state.scenarioKey);
             const instructorEl = document.getElementById('instructor-view');
             const boardEl = document.getElementById('board-view');
             const studentEl = document.getElementById('student-view');
@@ -3048,7 +3055,7 @@
 
             const body = document.getElementById('student-interaction-body');
             const ia = state.interaction;
-            const sc = scenariosData[state.scenarioKey] || scenariosData['ACS'];
+            const sc = getSafeScenario(state.scenarioKey);
 
             if (!ia || !ia.active || !ia.question) {
                 body.innerHTML = `
@@ -3866,7 +3873,7 @@
         function exportPDF() {
             const { jsPDF } = window.jspdf;
             const doc = new jsPDF();
-            const sc = scenariosData[state.scenarioKey] || scenariosData['ACS'];
+            const sc = getSafeScenario(state.scenarioKey);
 
             doc.setFontSize(18);
             doc.setTextColor(30, 41, 59);
